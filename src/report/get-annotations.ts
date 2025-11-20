@@ -24,7 +24,7 @@ interface TestError {
   details: string
 }
 
-export function getAnnotations(results: TestRunResult[], maxCount: number): Annotation[] {
+export function getAnnotations(results: TestRunResult[], maxCount: number, jestJunitFullLog?: boolean): Annotation[] {
   if (maxCount === 0) {
     return []
   }
@@ -84,16 +84,16 @@ export function getAnnotations(results: TestRunResult[], maxCount: number): Anno
       title: `${e.suiteName} ► ${e.testName}`,
       raw_details: fixEol(e.details),
       message
-    })
+    }, jestJunitFullLog)
   })
 
   return annotations
 }
 
-function enforceCheckRunLimits(err: Annotation): Annotation {
+function enforceCheckRunLimits(err: Annotation, jestJunitFullLog: boolean = false): Annotation {
   err.title = ellipsis(err.title || '', 255)
   err.message = ellipsis(err.message, 65535)
-  if (err.raw_details) {
+  if (err.raw_details && (jestJunitFullLog === false || jestJunitFullLog === undefined)) {
     err.raw_details = ellipsis(err.raw_details, 65535)
   }
   return err

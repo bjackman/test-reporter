@@ -17,6 +17,7 @@ export interface ReportOptions {
   badgeTitle: string
   reportTitle: string
   collapsed: 'auto' | 'always' | 'never'
+  jestJunitFullLog?: boolean
 }
 
 export const DEFAULT_OPTIONS: ReportOptions = {
@@ -27,7 +28,8 @@ export const DEFAULT_OPTIONS: ReportOptions = {
   useActionsSummary: true,
   badgeTitle: 'tests',
   reportTitle: '',
-  collapsed: 'auto'
+  collapsed: 'auto',
+  jestJunitFullLog: false
 }
 
 export function getReport(
@@ -283,9 +285,14 @@ function getTestsReport(ts: TestSuiteResult, runIndex: number, suiteIndex: numbe
       const result = getResultIcon(tc.result)
       sections.push(`${space}${result} ${tc.name}`)
       if (tc.error) {
-        const lines = (tc.error.message ?? getFirstNonEmptyLine(tc.error.details)?.trim())
-          ?.split(/\r?\n/g)
-          .map(l => '\t' + l)
+        let errorContent: string | undefined
+        if (options.jestJunitFullLog === true) {
+          errorContent = tc.error.details
+        } else {
+          errorContent = getFirstNonEmptyLine(tc.error.details)?.trim()
+        }
+
+        const lines = (tc.error.message ?? errorContent)?.split(/\r?\n/g).map(l => '\t' + l)
         if (lines) {
           sections.push(...lines)
         }

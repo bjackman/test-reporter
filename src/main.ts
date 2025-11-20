@@ -50,6 +50,7 @@ class TestReporter {
   readonly badgeTitle = core.getInput('badge-title', {required: false})
   readonly reportTitle = core.getInput('report-title', {required: false})
   readonly collapsed = core.getInput('collapsed', {required: false}) as 'auto' | 'always' | 'never'
+  readonly jestJunitFullLog = core.getInput('jest-junit-full-log', {required: false}) === 'true'
   readonly token = core.getInput('token', {required: true})
   readonly octokit: InstanceType<typeof GitHub>
   readonly context = getCheckRunContext()
@@ -112,7 +113,8 @@ class TestReporter {
     const options: ParseOptions = {
       workDir,
       trackedFiles,
-      parseErrors
+      parseErrors,
+      jestJunitFullLog: this.jestJunitFullLog
     }
 
     core.info(`Using test report parser '${this.reporter}'`)
@@ -172,7 +174,7 @@ class TestReporter {
       }
     }
 
-    const {listSuites, listTests, onlySummary, useActionsSummary, badgeTitle, reportTitle, collapsed} = this
+    const {listSuites, listTests, onlySummary, useActionsSummary, badgeTitle, reportTitle, collapsed, jestJunitFullLog} = this
 
     const passed = results.reduce((sum, tr) => sum + tr.passed, 0)
     const failed = results.reduce((sum, tr) => sum + tr.failed, 0)
@@ -191,7 +193,8 @@ class TestReporter {
           useActionsSummary,
           badgeTitle,
           reportTitle,
-          collapsed
+          collapsed,
+          jestJunitFullLog
         },
         shortSummary
       )
@@ -222,11 +225,12 @@ class TestReporter {
         useActionsSummary,
         badgeTitle,
         reportTitle,
-        collapsed
+        collapsed,
+        jestJunitFullLog
       })
 
       core.info('Creating annotations')
-      const annotations = getAnnotations(results, this.maxAnnotations)
+      const annotations = getAnnotations(results, this.maxAnnotations, this.jestJunitFullLog)
 
       const isFailed = this.failOnError && results.some(tr => tr.result === 'failed')
       const conclusion = isFailed ? 'failure' : 'success'

@@ -346,4 +346,48 @@ describe('jest-junit tests', () => {
     // Report should have the title as the first line
     expect(report).toMatch(/^# My Custom Title\n## 1 passed, 4 failed and 1 skipped\n/)
   })
+
+  it('full log is reported when jestJunitFullLog is enabled', async () => {
+    const fixturePath = path.join(__dirname, 'fixtures', 'jest-junit-full-log.xml')
+    const filePath = normalizeFilePath(path.relative(__dirname, fixturePath))
+    const fileContent = fs.readFileSync(fixturePath, {encoding: 'utf8'})
+
+    const opts: ParseOptions = {
+      parseErrors: true,
+      trackedFiles: []
+    }
+
+    const parser = new JestJunitParser(opts)
+    const result = await parser.parse(filePath, fileContent)
+    const report = getReport([result], {
+      ...DEFAULT_OPTIONS,
+      jestJunitFullLog: true
+    })
+
+    expect(report).toContain('\tTAP version 13')
+    expect(report).toContain('\tUnexpected 2m page count. Expected 2, got 1')
+    expect(report).not.toContain('...')
+    expect(report).not.toContain('··')
+  })
+
+  it('only first line of log is reported when jestJunitFullLog is disabled', async () => {
+    const fixturePath = path.join(__dirname, 'fixtures', 'jest-junit-full-log.xml')
+    const filePath = normalizeFilePath(path.relative(__dirname, fixturePath))
+    const fileContent = fs.readFileSync(fixturePath, {encoding: 'utf8'})
+
+    const opts: ParseOptions = {
+      parseErrors: true,
+      trackedFiles: []
+    }
+
+    const parser = new JestJunitParser(opts)
+    const result = await parser.parse(filePath, fileContent)
+    const report = getReport([result], {
+      ...DEFAULT_OPTIONS,
+      jestJunitFullLog: false
+    })
+
+    expect(report).not.toContain('\tUnexpected 2m page count. Expected 2, got 1')
+    expect(report).toContain('\tTAP version 13')
+  })
 })

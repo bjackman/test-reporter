@@ -36,6 +36,12 @@ inputs:
         - rspec-json
         - swift-xunit
     required: true
+  jest-junit-full-log:
+    description: |
+      For the jest-junit reporter, report the full log of failed tests.
+      If enabled, the entire contents of the failure CDATA will be reported.
+    default: 'false'
+    required: false
   list-suites:
     description: |
       Limits which test suites are listed. Supported options:

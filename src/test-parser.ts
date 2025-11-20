@@ -4,6 +4,7 @@ export interface ParseOptions {
   parseErrors: boolean
   workDir?: string
   trackedFiles: string[]
+  jestJunitFullLog?: boolean
 }
 
 export interface TestParser {
